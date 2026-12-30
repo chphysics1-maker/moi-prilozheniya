@@ -1,6 +1,6 @@
 // Хранит страницу в телефоне, чтобы она открывалась без интернета.
 // Изменили файлы на сайте? Поменяйте номер версии, и телефоны обновятся.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = 'shell-' + VERSION, RUN = 'run';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/golos-text-cyrillic-wght-normal.woff2', 'fonts/golos-text-latin-wght-normal.woff2',
   'icons/192.png', 'icons/512.png', 'icons/apple.png', 'icons/maskable.png', 'samples/rashody.html'];

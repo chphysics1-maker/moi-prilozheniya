@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Мои приложения</title>
 <meta name="description" content="Приложения, которые вы собрали сами. Работают без интернета, записи хранятся в телефоне.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#c8371e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 @font-face{font-family:Golos;src:url(fonts/golos-text-latin-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
 :root{color-scheme:light dark;--bg:#e7e4df;--ink:#14110f;--dim:#5d564f;--panel:#fff;--line:#d3cec6;--brick:#c8371e;--hot:#c8371e}
 @media(prefers-color-scheme:dark){:root{--bg:#171513;--ink:#f3efe9;--dim:#b0a79d;--panel:#24201d;--line:#3f3833;--brick:#a82c16;--hot:#f0745c}}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}html{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}button,header,#bar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Golos,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button,input,textarea{font:inherit;color:inherit}
 button,.btn{cursor:pointer;border:0;border-radius:12px;min-height:50px;padding:0 18px;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit;text-align:center}
@@ -26,7 +26,7 @@ button,.btn{cursor:pointer;border:0;border-radius:12px;min-height:50px;padding:0
 h1,h2,p,ol{margin:0}h1{font-size:28px;line-height:1.1}h2{font-size:21px;line-height:1.2}
 [hidden]{display:none!important}.dim{color:var(--dim);font-size:15px}
 input,textarea{width:100%;min-height:52px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
-textarea{padding:12px 14px;font:14px/1.4 ui-monospace,monospace;resize:vertical}
+textarea{padding:12px 14px;font:16px/1.4 ui-monospace,monospace;resize:vertical}
 svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 header{background:var(--brick);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(20px,50vw - 300px) 20px}
 main{max-width:640px;margin:auto;padding:18px 20px calc(40px + env(safe-area-inset-bottom));display:grid;gap:16px}
@@ -83,7 +83,7 @@ dialog::backdrop{background:#000a}dialog .g{display:grid;gap:14px}
       <div class="row"><button class="quiet" id="backup">Сохранить копию</button><button class="quiet" data-act="restore">Восстановить</button></div>
     </section>
     <button data-act="restore" id="restore0" class="quiet" hidden>Восстановить из копии</button>
-    <p class="dim">Код и записи хранятся только в этом телефоне. Если удалить значок, они пропадут, поэтому иногда сохраняйте копию.</p>
+    <p class="dim">Код и записи хранятся только в этом телефоне. Если удалить значок, они пропадут, поэтому иногда сохраняйте копию. Версия 2.</p>
   </section>
 </main>
 
@@ -173,7 +173,11 @@ const inspect = code => {
 };
 
 // ---------- Запуск: код отдаёт service worker, записи каждого приложения лежат отдельно ----------
+// Вставляется в каждое приложение. Внутри нельзя писать комментарии через //: код сжимается в одну строку.
 const shim = id => '<script>(' + (function (P) {
+  document.documentElement.style.touchAction = 'pan-x pan-y';
+  ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchstart', e => { const f = e.target.closest?.('input,select,textarea'); if (f && parseFloat(getComputedStyle(f).fontSize) < 16) f.style.fontSize = '16px' }, { capture: true, passive: true });
   var S = window.localStorage, K = function () { var a = []; for (var i = 0; i < S.length; i++) { var k = S.key(i); if (k.indexOf(P) === 0) a.push(k.slice(P.length)) } return a };
   var A = { getItem: function (k) { return S.getItem(P + k) }, setItem: function (k, v) { S.setItem(P + k, String(v)) }, removeItem: function (k) { S.removeItem(P + k) }, clear: function () { K().forEach(function (k) { S.removeItem(P + k) }) }, key: function (i) { var k = K()[i]; return k === undefined ? null : k } };
   try { var X = new Proxy({}, { get: function (t, k) { if (k === 'length') return K().length; if (A[k]) return A[k]; if (typeof k !== 'string') return undefined; var v = S.getItem(P + k); return v === null ? undefined : v }, set: function (t, k, v) { A.setItem(k, v); return true }, deleteProperty: function (t, k) { A.removeItem(k); return true }, has: function (t, k) { return k in A || S.getItem(P + k) !== null }, ownKeys: function () { return K() }, getOwnPropertyDescriptor: function (t, k) { var v = S.getItem(P + k); return v === null ? undefined : { value: v, writable: true, enumerable: true, configurable: true } } }); Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return X } }) } catch (e) {}
@@ -278,7 +282,12 @@ $('skip').onclick = () => { $('install').hidden = true; $('home').style.display 
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('howand').hidden = true; $('doinstall').hidden = false; $('skip').hidden = true; $('install').hidden = false });
 $('doinstall').onclick = async () => { ask?.prompt(); const r = await ask?.userChoice; if (r?.outcome === 'accepted') $('install').hidden = true };
 addEventListener('appinstalled', () => $('install').hidden = true);
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const old = !!navigator.serviceWorker.controller; // вышла новая версия страницы: перезагружаемся, если ничего не открыто
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (old && !cur && !document.querySelector('dialog[open]')) location.reload() });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
 if (history.state?.app) history.replaceState(null, '');
 draw();
 }
