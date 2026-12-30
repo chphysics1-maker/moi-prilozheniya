@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Мои приложения</title>
+<meta name="description" content="Приложения, которые вы собрали сами. Работают без интернета, записи хранятся в телефоне.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c8371e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Приложения">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/apple.png">
+<style>
+@font-face{font-family:Golos;src:url(fonts/golos-text-cyrillic-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;src:url(fonts/golos-text-latin-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+:root{color-scheme:light dark;--bg:#e7e4df;--ink:#14110f;--dim:#5d564f;--panel:#fff;--line:#d3cec6;--brick:#c8371e;--hot:#c8371e}
+@media(prefers-color-scheme:dark){:root{--bg:#171513;--ink:#f3efe9;--dim:#b0a79d;--panel:#24201d;--line:#3f3833;--brick:#a82c16;--hot:#f0745c}}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Golos,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:0;border-radius:12px;min-height:50px;padding:0 18px;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit;text-align:center}
+.solid{background:var(--ink);color:var(--bg);font-weight:700}.quiet{border:1.5px solid var(--line)}.danger{color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2,p,ol{margin:0}h1{font-size:28px;line-height:1.1}h2{font-size:21px;line-height:1.2}
+[hidden]{display:none!important}.dim{color:var(--dim);font-size:15px}
+input,textarea{width:100%;min-height:52px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+textarea{padding:12px 14px;font:14px/1.4 ui-monospace,monospace;resize:vertical}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+header{background:var(--brick);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(20px,50vw - 300px) 20px}
+main{max-width:640px;margin:auto;padding:18px 20px calc(40px + env(safe-area-inset-bottom));display:grid;gap:16px}
+.box{background:var(--panel);border-radius:18px;padding:18px;display:grid;gap:12px}
+.box ol{padding-left:1.3em;display:grid;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 140px;padding:0 10px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:18px 10px}
+#grid button{flex-direction:column;padding:0;gap:8px;font-size:15px;line-height:1.2;border-radius:18px;justify-content:flex-start;overflow-wrap:anywhere}
+.ico{width:76px;height:76px;border-radius:20px;display:grid;place-items:center;font-size:38px;color:#fff;flex:none}
+.plus{background:none;border:2px dashed var(--dim);color:var(--dim)}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;align-items:start}
+.step>b{width:34px;height:34px;border-radius:17px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:17px}
+.step>div{display:grid;gap:10px;padding-top:4px}
+#run{position:fixed;inset:0;background:var(--panel);display:flex;flex-direction:column;z-index:5}
+#bar{display:flex;align-items:center;background:var(--brick);color:#fff;padding:env(safe-area-inset-top) 4px 0}
+#bar b{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar button{padding:0 14px;font-size:16px}#bar :focus-visible{outline-color:#fff;outline-offset:-4px}
+iframe{flex:1;width:100%;border:0;background:#fff}
+#oops{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;background:var(--ink);color:var(--bg);font-size:15px}#oops span{flex:1}#oops button{background:var(--bg);color:var(--ink);font-weight:700;min-height:44px}
+dialog{width:min(560px,100vw);max-width:none;max-height:94%;border:0;border-radius:22px;padding:22px 20px calc(22px + env(safe-area-inset-bottom));background:var(--panel);color:var(--ink);overflow-y:auto}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100vw;border-radius:22px 22px 0 0}}
+dialog::backdrop{background:#000a}dialog .g{display:grid;gap:14px}
+.warn{border:1.5px solid var(--hot);border-radius:14px;padding:14px;display:grid;gap:10px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{width:50px;padding:0;font-size:25px;border:1.5px solid var(--line)}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick .c{border:0;border-radius:25px;min-height:44px;width:44px}.pick .c[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.menu button{width:100%;justify-content:flex-start;padding:0;border-radius:0;border-top:1px solid var(--line);text-align:left}
+#toast{position:fixed;inset:auto 16px calc(20px + env(safe-area-inset-bottom));margin:0 auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 18px;z-index:99;border:0;width:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Мои приложения</h1></header>
+<main>
+  <section class="box" id="install" hidden>
+    <h2>Сначала поставьте значок на экран</h2>
+    <ol id="howios" hidden><li>Нажмите «⋯» внизу, затем «Поделиться» <svg viewBox="0 0 24 24" style="display:inline;vertical-align:-3px;font-size:22px"><path d="M12 15V4M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/></svg></li><li>Прокрутите вниз, выберите «На экран „Домой“» и «Добавить»</li><li>Откройте страницу с нового значка и собирайте приложения там</li></ol>
+    <p class="dim" id="iosnote" hidden>Открыли ссылку внутри YouTube или Telegram? Сначала откройте её в Safari. Приложения, добавленные прямо здесь, на значок не перенесутся.</p>
+    <ol id="howand" hidden><li>Нажмите ⋮ в углу браузера</li><li>Выберите «Добавить на главный экран» или «Установить»</li></ol>
+    <button class="solid" id="doinstall" hidden>Установить на телефон</button>
+    <button class="quiet" id="skip">Продолжить без значка</button>
+  </section>
+
+  <section id="home" style="display:grid;gap:16px">
+    <div id="grid"></div>
+    <section class="box" id="guide" hidden>
+      <h2>Соберите первое приложение</h2>
+      <div class="step"><b>1</b><div><span>Скопируйте запрос. В нём описано приложение «Расходы».</span><button class="quiet" id="copyprompt">Скопировать запрос</button></div></div>
+      <div class="step"><b>2</b><div><span>Вставьте его в DeepSeek или другой ИИ-чат. Когда придёт код, нажмите там «Копировать».</span></div></div>
+      <div class="step"><b>3</b><div><span>Вернитесь сюда и вставьте код.</span><button class="solid" data-act="add">Добавить приложение</button></div></div>
+      <button class="quiet" id="sample">Не получилось? Взять готовые «Расходы»</button>
+    </section>
+    <section class="box" id="safe" hidden>
+      <p id="copyinfo"></p>
+      <div class="row"><button class="quiet" id="backup">Сохранить копию</button><button class="quiet" data-act="restore">Восстановить</button></div>
+    </section>
+    <button data-act="restore" id="restore0" class="quiet" hidden>Восстановить из копии</button>
+    <p class="dim">Код и записи хранятся только в этом телефоне. Если удалить значок, они пропадут, поэтому иногда сохраняйте копию.</p>
+  </section>
+</main>
+
+<section id="run" hidden aria-label="Приложение">
+  <div id="bar"><button id="back">‹ Назад</button><b id="rname"></b><button id="more" aria-label="Изменить приложение">Изменить</button></div>
+  <div id="oops" hidden role="status"><span>В приложении ошибка</span><button id="fixcopy">Скопировать для ИИ</button><button id="oopsx" aria-label="Скрыть" style="background:none;color:inherit;padding:0 10px">✕</button></div>
+</section>
+
+<dialog id="dAdd" aria-labelledby="addh"><div class="g">
+  <h2 id="addh">Новое приложение</h2>
+  <button class="solid" id="paste">Вставить код</button>
+  <textarea id="code" rows="6" placeholder="Или вставьте код сюда сами" aria-label="Код приложения" spellcheck="false" autocapitalize="off"></textarea>
+  <div id="checks" class="g" aria-live="polite"></div>
+  <div class="g" id="look" hidden><label class="g" style="gap:4px">Название<input id="name" maxlength="24"></label><div class="pick" id="icons" role="group" aria-label="Значок"></div><div class="pick" id="cols" role="group" aria-label="Цвет"></div></div>
+  <div class="row"><button class="solid" id="save" hidden>Сохранить</button><button data-close>Отмена</button></div>
+</div></dialog>
+<dialog id="dMenu" aria-labelledby="mh"><div class="g">
+  <h2 id="mh"></h2>
+  <div class="menu"><button data-m="ask">Попросить ИИ что-то изменить</button><button data-m="code">Вставить новый код</button><button data-m="undo" id="mundo">Вернуть прошлую версию</button><button data-m="look">Название и значок</button><button data-m="del" class="danger">Удалить приложение</button></div>
+  <button class="quiet" data-close>Закрыть</button>
+</div></dialog>
+<dialog id="dAsk" aria-labelledby="askh"><div class="g">
+  <h2 id="askh">Что изменить?</h2>
+  <textarea id="wish" rows="4" style="font:inherit" placeholder="Добавь категорию «Дети». Сделай цифры крупнее."></textarea>
+  <p class="dim">Скопируем вашу просьбу вместе с кодом. Вставьте её в ИИ-чат, а новый код верните сюда. Записи останутся на месте.</p>
+  <div class="row"><button class="solid" id="askcopy">Скопировать</button><button data-close>Отмена</button></div>
+</div></dialog>
+<dialog id="dDel" aria-labelledby="delh"><div class="g"><h2 id="delh"></h2><p>Код и все записи этого приложения исчезнут. Вернуть их можно будет только из копии.</p><div class="row"><button class="solid" id="delyes">Удалить</button><button data-close>Отмена</button></div></div></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="toast" role="status" popover="manual"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const PROMPT = `Сделай приложение для учёта расходов. Пользуюсь один, на телефоне.
+
+Что на экране, сверху вниз:
+1. Крупно: сколько потрачено за текущий месяц.
+2. Поле для суммы. При нажатии открывается цифровая клавиатура. Принимает и 350,50, и 1 200.
+3. Кнопки категорий в два столбца: Продукты, Кафе, Транспорт, Дом, Другое. Нажал на категорию, и трата сразу записалась, а поле очистилось. Если сумма пустая, ничего не записывай.
+4. Список трат, новые сверху: категория, дата, сумма и крестик для удаления.
+
+Записи сохраняй в localStorage под именем rashody, чтобы они не пропадали, когда я закрываю приложение. После удаления траты сумма сразу пересчитывается.
+
+Внешний вид: светлый фон, крупный текст, кнопки высотой не меньше 60 пикселей, ширина под экран телефона. Всё на русском. Суммы показывай с пробелами: 12 500.
+
+Технические требования: один файл HTML, стили и код внутри него. Никаких внешних библиотек, шрифтов и ссылок, приложение должно работать без интернета. Пришли файл целиком, ничего не сокращай.`;
+const ICONS = {
+  wallet: 'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4zM4 7l11-3v3M16 13.5h.01', calendar: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 14h.01M12 14h.01M15 14h.01', car: 'M4 16v-4l2-5h12l2 5v4zM4 16v2.5M20 16v2.5M7.500 13h.01M16.500 13h.01',
+  percent: 'M6 18L18 6M8 8.500h.01M16 15.500h.01', heart: 'M12 20s-7-4.500-7-10a3.800 3.800 0 0 1 7-2.400A3.800 3.800 0 0 1 19 10c0 5.500-7 10-7 10z', check: 'M5 5h14v14H5zM9 12l2.500 2.500L16 9.500', list: 'M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01',
+  timer: 'M12 21a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15zM12 10v4l2.500 1.500M10 3h4', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6', dumbbell: 'M7 7v10M4 9.500v5M17 7v10M20 9.500v5M7 12h10', star: 'M12 4l2.400 5.200 5.600.7-4.200 3.900 1.100 5.600L12 16.600l-4.900 2.800 1.100-5.600L4 9.900l5.600-.7z'
+};
+const COLORS = ['#1f6b4c', '#2f6db3', '#c8371e', '#7a4fa3', '#946500', '#1d7a7a', '#b5306a', '#3d3a37'];
+const GUESS = [[/расход|трат|бюджет|деньг|финанс/, 'wallet', 0], [/срок|дат|календар|напомин/, 'calendar', 1], [/машин|авто|топлив|заправ/, 'car', 2], [/кредит|ипотек|займ|процент/, 'percent', 4], [/здоров|давлен|вес|лекарств/, 'heart', 6], [/трениров|спорт|зал/, 'dumbbell', 5], [/таймер|время/, 'timer', 5], [/задач|дел/, 'check', 3], [/покуп|список/, 'list', 3], [/дом|квартир/, 'home', 4], [/книг|чтен|слов/, 'book', 1]];
+const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ICONS.star}"/></svg>`;
+const ico = a => `<span class="ico" style="background:${COLORS[(a.color | 0) % COLORS.length]}">${svg(a.icon)}</span>`;
+
+// ---------- Память телефона ----------
+const KEY = 'moi:apps', META = 'moi:meta', PRE = id => 'app:' + id + ':';
+let apps = [], meta = {}, cur = null, editing = null, draft = {}, err = null;
+try { apps = JSON.parse(localStorage.getItem(KEY)) || []; meta = JSON.parse(localStorage.getItem(META)) || {} } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(apps)); localStorage.setItem(META, JSON.stringify(meta)); return true } catch { say('В телефоне закончилось место. Удалите лишнее приложение.'); return false } };
+const dataKeys = id => Object.keys(localStorage).filter(k => k.startsWith(PRE(id)));
+let timer; const say = t => { const x = $('toast'); clearTimeout(timer); x.textContent = t; try { x.hidePopover(); } catch {} try { x.showPopover() } catch { x.style.display = 'block' } timer = setTimeout(() => { try { x.hidePopover() } catch { x.style.display = 'none' } }, 3500) };
+const copy = async (t, ok) => {
+  try { await navigator.clipboard.writeText(t) } catch { const a = document.createElement('textarea'); a.value = t; (document.querySelector('dialog[open]') || document.body).append(a); a.select(); document.execCommand('copy'); a.remove() }
+  say(ok);
+};
+
+// ---------- Проверка вставленного кода ----------
+const extract = t => { // из ответа чата берём только сам файл
+  t = t.replace(/\r\n?/g, '\n').replace(/\u200b/g, '');
+  const s = t.search(/<!doctype html|<html[\s>]/i), all = [...t.matchAll(/<\/html\s*>/gi)], e = all.length ? all[all.length - 1] : null;
+  if (s >= 0) return t.slice(s, e && e.index > s ? e.index + e[0].length : t.length).replace(/\n```[\s\S]*$/, e ? '$&' : '').trim();
+  const f = t.match(/```(?:html)?\s*\n([\s\S]*?)(?:\n```|$)/i); return (f ? f[1] : t).trim();
+};
+const WHOLE = 'Пришли весь файл HTML целиком, от <!DOCTYPE html> до </html>, одним блоком кода. Ничего не сокращай.';
+const inspect = code => {
+  const r = []; if (!code) return r;
+  const html = /<html[\s>]|<body[\s>]|<!doctype html/i.test(code), noc = code.replace(/<\!--[\s\S]*?-->/g, '');
+  if (!html && !/<script[\s>]/i.test(code)) return [{ stop: 1, t: 'Это не похоже на приложение. Нужен код, который начинается с <!DOCTYPE html>.', p: WHOLE }];
+  if (html && !/<\/html\s*>\s*$/i.test(code)) r.push({ stop: 1, t: 'Код обрывается, в конце чего-то не хватает.', p: WHOLE });
+  else if (/\/\/\s*(\.\.\.|…)|остальн(ой|ая) (код|часть)[^\n]{0,30}без изменений|<\!--\s*(\.\.\.|…)/i.test(code)) r.push({ stop: 1, t: 'Похоже, ИИ прислал только часть кода.', p: WHOLE });
+  if (/<(script|link|img|iframe)[^>]+(src|href)\s*=\s*["']?(https?:)?\/\//i.test(noc) || /@import\s+(url\()?["']?https?:/i.test(noc)) r.push({ t: 'Приложение берёт что-то из интернета, поэтому без связи может сломаться.', p: 'Убери все внешние библиотеки, шрифты и ссылки. Приложение должно работать без интернета. Пришли файл целиком.' });
+  if (!/localStorage|indexedDB/.test(code)) r.push({ t: 'Не вижу, чтобы записи сохранялись. После закрытия они могут пропасть.', p: 'Сохраняй все записи в localStorage, чтобы они не пропадали, когда я закрываю приложение. Остальное не меняй. Пришли файл целиком.' });
+  return r;
+};
+
+// ---------- Запуск: код отдаёт service worker, записи каждого приложения лежат отдельно ----------
+const shim = id => '<script>(' + (function (P) {
+  var S = window.localStorage, K = function () { var a = []; for (var i = 0; i < S.length; i++) { var k = S.key(i); if (k.indexOf(P) === 0) a.push(k.slice(P.length)) } return a };
+  var A = { getItem: function (k) { return S.getItem(P + k) }, setItem: function (k, v) { S.setItem(P + k, String(v)) }, removeItem: function (k) { S.removeItem(P + k) }, clear: function () { K().forEach(function (k) { S.removeItem(P + k) }) }, key: function (i) { var k = K()[i]; return k === undefined ? null : k } };
+  try { var X = new Proxy({}, { get: function (t, k) { if (k === 'length') return K().length; if (A[k]) return A[k]; if (typeof k !== 'string') return undefined; var v = S.getItem(P + k); return v === null ? undefined : v }, set: function (t, k, v) { A.setItem(k, v); return true }, deleteProperty: function (t, k) { A.removeItem(k); return true }, has: function (t, k) { return k in A || S.getItem(P + k) !== null }, ownKeys: function () { return K() }, getOwnPropertyDescriptor: function (t, k) { var v = S.getItem(P + k); return v === null ? undefined : { value: v, writable: true, enumerable: true, configurable: true } } }); Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return X } }) } catch (e) {}
+  var E = function (m, l) { try { parent.postMessage({ moi: P, m: String(m).slice(0, 300), l: l || 0 }, '*') } catch (e) {} };
+  window.addEventListener('error', function (e) { if (e.message) E(e.message, e.lineno) }); window.addEventListener('unhandledrejection', function (e) { E(e.reason && e.reason.message || e.reason, 0) });
+}).toString().replace(/\n\s*/g, ' ') + ')(' + JSON.stringify(PRE(id)) + ')<\/script>';
+const wrap = a => { let c = a.code; const s = shim(a.id); if (!/<meta[^>]+viewport/i.test(c)) c = c.replace(/<head[^>]*>/i, m => m + '<meta name="viewport" content="width=device-width,initial-scale=1">'); return /<head[^>]*>/i.test(c) ? c.replace(/<head[^>]*>/i, m => m + s) : /<html[^>]*>/i.test(c) ? c.replace(/<html[^>]*>/i, m => m + s) : s + c };
+const place = set => { // новая рамка на каждый запуск, чтобы кнопка «Назад» телефона закрывала приложение
+  $('frame')?.remove(); if (!set) return; const f = document.createElement('iframe'); f.id = 'frame'; f.title = 'Приложение'; f.allow = 'clipboard-write; clipboard-read; fullscreen; screen-wake-lock'; set(f); $('bar').after(f);
+};
+const launch = async a => {
+  const html = wrap(a);
+  if (navigator.serviceWorker?.controller && window.caches) try { const u = 'run/' + a.id + '.html'; await (await caches.open('run')).put(u, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); if (cur === a) place(f => f.src = u + '?' + Date.now()); return } catch {}
+  place(f => f.srcdoc = html);
+};
+const show = a => { cur = a; err = null; $('oops').hidden = true; $('rname').textContent = a.name; $('run').hidden = false; document.body.style.overflow = 'hidden'; launch(a) };
+const open = a => { history.pushState({ app: a.id }, ''); show(a) };
+const shut = () => { cur = null; $('run').hidden = true; place(); document.body.style.overflow = ''; draw() };
+addEventListener('popstate', e => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); const a = apps.find(x => x.id === e.state?.app); if (a) show(a); else if (cur) shut() });
+$('back').onclick = () => history.state?.app ? history.back() : shut();
+addEventListener('message', e => { if (e.origin !== location.origin && e.origin !== 'null' || !cur || e.data?.moi !== PRE(cur.id)) return; err = e.data; $('oops').hidden = false });
+$('oopsx').onclick = () => $('oops').hidden = true;
+$('fixcopy').onclick = () => copy('В приложении ошибка: ' + err.m + (err.l ? ', строка ' + err.l : '') + '. Найди причину, исправь и пришли файл целиком. Остальное не меняй.\n\nВот код:\n' + cur.code, 'Скопировано. Вставьте в ИИ-чат.');
+
+// ---------- Экран со значками ----------
+const draw = () => {
+  $('grid').innerHTML = apps.map(a => `<button data-id="${esc(a.id)}">${ico(a)}<span>${esc(a.name)}</span></button>`).join('') + (apps.length ? `<button data-act="add"><span class="ico plus"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span><span>Добавить</span></button>` : '');
+  $('guide').hidden = !!apps.length; $('safe').hidden = !apps.length; $('restore0').hidden = !!apps.length;
+  const d = meta.copy ? Math.floor((Date.now() - meta.copy) / 864e5) : -1;
+  $('copyinfo').textContent = d < 0 ? 'Копии приложений и записей ещё нет.' : d === 0 ? 'Последняя копия сделана сегодня.' : 'Последняя копия сделана ' + new Date(meta.copy).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + '.';
+};
+const paintLook = () => {
+  $('icons').innerHTML = Object.keys(ICONS).map(k => `<button type="button" data-i="${k}" aria-label="${k}" aria-pressed="${k === draft.icon}">${svg(k)}</button>`).join('');
+  $('cols').innerHTML = COLORS.map((c, i) => `<button type="button" class="c" data-c="${i}" style="background:${c}" aria-label="Цвет ${i + 1}" aria-pressed="${i === draft.color}"></button>`).join('');
+};
+$('icons').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { draft.icon = b.dataset.i; paintLook() } };
+$('cols').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { draft.color = +b.dataset.c; paintLook() } };
+const check = () => {
+  const code = extract($('code').value), r = inspect(code), stop = r.some(x => x.stop); draft.code = code;
+  $('checks').innerHTML = r.map((x, i) => `<div class="warn"><span>${esc(x.t)}</span><button type="button" class="quiet" data-fix="${i}">Скопировать просьбу для ИИ</button></div>`).join('') + (code && !r.length ? '<p>Код целый, можно сохранять.</p>' : ''); draft.r = r;
+  const ok = !!code && !r.some(x => x.stop && /не похоже/.test(x.t)); $('save').hidden = !ok; $('save').textContent = stop ? 'Всё равно сохранить' : 'Сохранить';
+  if (ok && !editing) { const t = (code.match(/<title[^>]*>([^<]*)/i)?.[1] || '').trim(); const p = document.createElement('i'); p.innerHTML = t; if (!draft.named) $('name').value = (p.textContent || 'Приложение ' + (apps.length + 1)).slice(0, 24); const g = GUESS.find(x => x[0].test($('name').value.toLowerCase())); if (!draft.icon) { draft.icon = g ? g[1] : 'star'; draft.color = g ? g[2] : apps.length % COLORS.length } paintLook() }
+  $('look').hidden = !ok || !!editing;
+};
+$('checks').onclick = e => { const b = e.target.closest('[data-fix]'); if (b) copy(draft.r[b.dataset.fix].p, 'Скопировано. Вставьте в тот же чат.') };
+$('code').oninput = check; $('name').oninput = () => draft.named = true;
+$('paste').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (!t.trim()) return say('Сначала скопируйте код в ИИ-чате.'); $('code').value = t; check() } catch { $('code').focus(); say('Нажмите на поле и выберите «Вставить».') } };
+const askCode = a => { editing = a || null; draft = {}; $('addh').textContent = a ? 'Новый код для «' + a.name + '»' : 'Новое приложение'; $('code').value = ''; $('code').hidden = $('paste').hidden = false; check(); $('dAdd').showModal() };
+$('save').onclick = () => {
+  if (draft.only) { Object.assign(editing, { name: $('name').value.trim() || editing.name, icon: draft.icon, color: draft.color }); keep(); $('dAdd').close(); if (cur) $('rname').textContent = cur.name; return draw() }
+  if (editing) { const a = editing; if (a.code !== draft.code) { a.old = [a.code, ...(a.old || [])].slice(0, 3); a.code = draft.code } if (!keep()) return; $('dAdd').close(); say('Обновлено. Записи на месте.'); return show(a) }
+  const a = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: $('name').value.trim() || 'Приложение', icon: draft.icon, color: draft.color, code: draft.code, made: Date.now() };
+  apps.push(a); if (!keep()) return void apps.pop(); $('dAdd').close(); draw(); navigator.storage?.persist?.().catch(() => {}); open(a);
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.id) { const a = apps.find(x => x.id === b.dataset.id); if (a) open(a) }
+  if (b.dataset.act === 'add') askCode(); if (b.dataset.act === 'restore') $('file').click();
+  if ('close' in b.dataset) b.closest('dialog').close();
+});
+$('copyprompt').onclick = () => copy(PROMPT, 'Скопировано. Теперь вставьте в ИИ-чат.');
+$('sample').onclick = async () => { try { const r = await fetch('samples/rashody.html'); if (!r.ok) throw 0; askCode(); $('code').value = await r.text(); check() } catch { say('Не получилось загрузить. Проверьте интернет.') } };
+$('more').onclick = () => { $('mh').textContent = cur.name; $('mundo').hidden = !cur.old?.length; $('dMenu').showModal() };
+$('dMenu').addEventListener('click', e => {
+  const m = e.target.closest('[data-m]')?.dataset.m, a = cur; if (!m) return; $('dMenu').close();
+  if (m === 'ask') { $('wish').value = ''; $('dAsk').showModal() }
+  if (m === 'code') askCode(a);
+  if (m === 'undo') { const [p, ...rest] = a.old; a.old = [...rest, a.code].slice(-3); a.code = p; keep(); show(a); say('Вернули прошлую версию. Записи на месте.') }
+  if (m === 'look') { editing = a; draft = { only: 1, icon: a.icon, color: a.color, named: 1 }; $('addh').textContent = 'Название и значок'; $('code').hidden = $('paste').hidden = true; $('checks').innerHTML = ''; $('look').hidden = $('save').hidden = false; $('save').textContent = 'Сохранить'; $('name').value = a.name; paintLook(); $('dAdd').showModal() }
+  if (m === 'del') { $('delh').textContent = 'Удалить «' + a.name + '»?'; $('dDel').showModal() }
+});
+$('askcopy').onclick = () => { const w = $('wish').value.trim(); if (!w) return $('wish').focus(); copy(w + '\n\nОстальное не меняй. Название хранилища в localStorage оставь прежним, чтобы записи не пропали. Пришли файл целиком.\n\nВот код приложения:\n' + cur.code, 'Скопировано. Вставьте в ИИ-чат.'); $('dAsk').close() };
+$('delyes').onclick = async () => { const a = cur; dataKeys(a.id).forEach(k => localStorage.removeItem(k)); apps = apps.filter(x => x !== a); keep(); try { await (await caches.open('run')).delete('run/' + a.id + '.html') } catch {} $('dDel').close(); $('back').click(); draw(); say('Удалено') };
+
+// ---------- Копия ----------
+$('backup').onclick = async () => {
+  const data = {}; for (const a of apps) for (const k of dataKeys(a.id)) data[k] = localStorage.getItem(k);
+  const d = new Date(), name = `moi-prilozheniya-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  const file = new File([JSON.stringify({ moi: 1, apps, data })], name, { type: 'application/json' });
+  try { if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] }); else { const l = document.createElement('a'); l.href = URL.createObjectURL(file); l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 9000) } meta.copy = Date.now(); keep(); draw(); say('Копия готова. Храните её вне телефона.') } catch (e) { if (e?.name !== 'AbortError') say('Не получилось сохранить копию.') }
+};
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (j.moi !== 1 || !Array.isArray(j.apps)) throw 0;
+    const inc = j.apps.filter(a => a && typeof a.code === 'string' && /^[a-z0-9]+$/i.test(a.id)).map(a => ({ id: a.id, name: String(a.name || 'Приложение').slice(0, 24), icon: String(a.icon), color: a.color | 0, code: a.code, old: (Array.isArray(a.old) ? a.old : []).filter(x => typeof x === 'string').slice(0, 3), made: a.made })), ids = new Set(inc.map(a => a.id));
+    if (apps.some(a => ids.has(a.id)) && !confirm('Записи из копии заменят нынешние. Продолжить?')) return;
+    apps = apps.filter(a => !ids.has(a.id)).concat(inc); if (!keep()) return;
+    for (const id of ids) dataKeys(id).forEach(k => localStorage.removeItem(k));
+    for (const [k, v] of Object.entries(j.data || {})) if (typeof v === 'string' && [...ids].some(id => k.startsWith(PRE(id)))) localStorage.setItem(k, v);
+    draw(); say('Восстановлено приложений: ' + inc.length);
+  } catch { say('Этот файл не похож на копию.') }
+};
+
+// ---------- Установка ----------
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(navigator.userAgent);
+const standalone = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+const gate = on => { $('install').hidden = !on; $('home').style.display = on && ios && !apps.length ? 'none' : 'grid' };
+let ask = null;
+if (!standalone && (ios || android) && !(ios && apps.length)) { $(ios ? 'howios' : 'howand').hidden = false; $('iosnote').hidden = !ios; $('skip').hidden = !ios; gate(true) }
+$('skip').onclick = () => { $('install').hidden = true; $('home').style.display = 'grid' };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('howand').hidden = true; $('doinstall').hidden = false; $('skip').hidden = true; $('install').hidden = false });
+$('doinstall').onclick = async () => { ask?.prompt(); const r = await ask?.userChoice; if (r?.outcome === 'accepted') $('install').hidden = true };
+addEventListener('appinstalled', () => $('install').hidden = true);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (history.state?.app) history.replaceState(null, '');
+draw();
+}
+</script>
+</body>
+</html>
